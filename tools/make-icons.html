@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<!-- Draws the app icons with the game's own pixel toolbox. Only needed if the icon ever changes:
+     serve the project folder, open tools/make-icons.html and save the four pictures into icons/. -->
+<html lang="en-GB">
+<head><meta charset="utf-8"><title>Anvil &amp; Ember icons</title>
+<style>body{background:#333;color:#fff;font:16px system-ui;padding:20px}img{margin:10px;vertical-align:top;image-rendering:pixelated}</style></head>
+<body>
+<script>window.AE = {};</script>
+<script src="../js/pix.js"></script>
+<script>
+const { Pix, mix, hash, noise } = AE.pix;
+// size = art pixels across; k shrinks the picture towards the middle for "maskable" icons
+function drawIcon(size, k) {
+  const p = new Pix(size, size), c = size / 2, u = (size / 64) * k;
+  const X = (x) => (x - c) / u + 32, Y = (y) => (y - c) / u + 32;   // back to a 64 x 64 drawing
+  const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], ramp = ['#17120f', '#21160f', '#331b10', '#4c2310', '#6c2d10', '#8f3a12'];
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    const d = Math.hypot(X(x) - 32, (Y(y) - 27) * 1.05) / 34, a = Math.max(0, 1 - d) * 5.2;
+    p.set(x, y, ramp[Math.min(5, Math.floor(a) + (a % 1 > (BAYER[(y % 4) * 4 + (x % 4)] + 0.5) / 16 ? 1 : 0))]);
+  }
+  const M = ['#0d0907', '#2c363f', '#43505b', '#667784', '#a9b8c2', '#f0f6fa'], part = (inside, paint) => p.part((x, y) => inside(X(x + 0.0), Y(y + 0.0)), (x, y) => paint(X(x), Y(y)), M[0]);
+  // the anvil
+  part((x, y) => y >= 53 && y <= 59 && Math.abs(x - 34) <= 15 + (y - 53) * 0.5, (x, y) => (y < 54.4 ? M[4] : x < 30 ? M[3] : M[2]));
+  part((x, y) => y > 46 && y < 54 && Math.abs(x - 34) <= 8 + Math.pow(Math.abs(y - 48) / 5, 2) * 5, (x) => (x < 31 ? M[3] : M[1]));
+  part((x, y) => y >= 37 && y <= 47 && ((x >= 20 && x <= 56) || (x < 20 && x >= 6 && y - 37 <= Math.pow((x - 6) / 14, 0.7) * 9)), (x, y) => (y < 38.6 ? M[5] : y < 40.4 ? M[4] : y > 45 ? M[1] : x < 20 ? M[2] : M[3]));
+  // the ember, flaring up off the face of it
+  const flame = (w, h, lean, col, edge) => p.part((x, y) => { const a = X(x), b = (36 - Y(y)) / h; if (b < 0 || b > 1) return false; const half = w * Math.pow(Math.sin(Math.PI * Math.min(1, b * 0.86 + 0.16)), 0.9) * (1 - b * 0.35), mid = 33 + Math.sin(b * 3.6 + lean) * 2.6 * b; return Math.abs(a - mid) <= half; }, () => col, edge);
+  flame(13.5, 32, 0.2, '#c8371b', '#0d0907'); flame(10.4, 25, 0.5, '#f0701c'); flame(7.2, 18, 0.9, '#ffb13b'); flame(4, 11, 1.2, '#fff3c0');
+  for (const [x, y, s, col] of [[14, 24, 2, '#ffb13b'], [52, 18, 2, '#ffd27a'], [48, 29, 1.4, '#ff8a2b'], [19, 13, 1.4, '#ff8a2b'], [10, 32, 1.2, '#ffd27a'], [56, 31, 1.2, '#ff8a2b']])
+    for (let y2 = 0; y2 < size; y2++) for (let x2 = 0; x2 < size; x2++) if (Math.abs(X(x2) - x) <= s / 2 && Math.abs(Y(y2) - y) <= s / 2) p.set(x2, y2, col);
+  return p.canvas();
+}
+function icon(px, art, k) { const a = drawIcon(art, k), o = AE.pix.make(px, px), g = o.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(a, 0, 0, px, px); return o; }
+window.ICONS = { 'icon-180': icon(180, 60, 1), 'icon-192': icon(192, 64, 1), 'icon-512': icon(512, 64, 1), 'icon-maskable-512': icon(512, 64, 0.72) };
+for (const [name, c] of Object.entries(ICONS)) { const a = document.createElement('a'); a.download = name + '.png'; a.href = c.toDataURL(); const i = new Image(c.width / 2, c.height / 2); i.src = a.href; i.alt = name; a.append(i); document.body.append(a); }
+</script>
+</body>
+</html>

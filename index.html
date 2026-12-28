@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Anvil &amp; Ember</title>
+<meta name="description" content="A cosy forge game from Kralnu Games. Heat the metal, hammer it out, and send heroes off with something worth singing about.">
+<meta name="theme-color" content="#17120f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Anvil &amp; Ember">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="scene" aria-hidden="true"></canvas>
+
+  <!-- Splash: the Kralnu Games name for a moment, then the menu -->
+  <section class="screen" id="s-splash">
+    <div class="splash">
+      <canvas id="splash-mark" role="img" aria-label="Kralnu Games"></canvas>
+      <p>presents</p>
+    </div>
+  </section>
+
+  <section class="screen" id="s-menu" hidden>
+    <h1 class="logo"><canvas id="logo" role="img" aria-label="Anvil and Ember"></canvas></h1>
+    <p class="motto">Every legend starts with a hammer. Yours.</p>
+    <div class="clear"><button class="pet" data-act="pet" aria-label="Stroke Cinder the cat"></button></div>
+    <div class="menu-buttons">
+      <button class="primary" data-act="play"><i class="ico i-anvil"></i><span id="play-label">Play</span></button>
+      <div class="tiles two">
+        <button class="tile" data-act="settings"><i class="ico i-gear"></i><span>Settings</span></button>
+        <button class="tile" data-act="more"><i class="ico i-more"></i><span>More</span></button>
+      </div>
+      <button class="wide" id="install" data-act="install" hidden><i class="ico i-install"></i><span>Install the game</span></button>
+      <p class="tip" id="ios-tip" hidden>On iPhone or iPad: tap Share, then Add to Home Screen.</p>
+    </div>
+    <p class="version" id="version"></p>
+  </section>
+
+  <section class="screen solid" id="s-more" hidden>
+    <header class="bar"><button class="nav" data-act="back"><i class="ico i-back"></i><span>Back</span></button><h2>More</h2></header>
+    <div class="body">
+      <div class="tiles two tall">
+        <button class="tile" data-act="howto"><i class="ico i-book"></i><span>How to Play</span></button>
+        <button class="tile" data-act="news"><i class="ico i-star"></i><span>What's New</span></button>
+        <button class="tile" data-act="credits"><i class="ico i-scroll"></i><span>Credits</span></button>
+        <a class="tile" id="review"><i class="ico i-letter"></i><span>Review</span></a>
+        <a class="tile" id="support" target="_blank" rel="noopener"><i class="ico i-mug"></i><span>Support</span></a>
+        <button class="tile" data-act="latest"><i class="ico i-refresh"></i><span>Get Latest Version</span></button>
+      </div>
+      <p class="note" id="support-text"></p>
+    </div>
+  </section>
+
+  <section class="screen solid" id="s-settings" hidden>
+    <header class="bar"><button class="nav" data-act="back"><i class="ico i-back"></i><span>Back</span></button><h2>Settings</h2></header>
+    <div class="body">
+      <label class="setting"><i class="ico i-music"></i><span>Music volume</span><output id="out-music"></output><input type="range" id="set-music" min="0" max="100" step="5"></label>
+      <label class="setting"><i class="ico i-sound"></i><span>Sound effects</span><output id="out-sfx"></output><input type="range" id="set-sfx" min="0" max="100" step="5"></label>
+      <button class="setting switch" role="switch" data-act="toggle" data-key="steady"><i class="ico i-hand"></i><span>Steady Hands<small>Slows every gauge to half speed</small></span><b></b></button>
+      <button class="setting switch" role="switch" data-act="toggle" data-key="calm"><i class="ico i-motion"></i><span>Reduce Motion<small>No screen shake, fewer sparks</small></span><b></b></button>
+      <button class="setting switch" role="switch" data-act="toggle" data-key="large"><i class="ico i-text"></i><span>Large Text<small>Bigger words everywhere</small></span><b></b></button>
+      <button class="setting danger" id="reset" data-act="reset"><i class="ico i-bin"></i><span>Reset Save<small>Start again from Apprentice</small></span></button>
+      <p class="note" id="save-note" hidden>This browser isn't letting the game save, so progress will be lost when you close it.</p>
+    </div>
+  </section>
+
+  <section class="screen solid" id="s-howto" hidden>
+    <header class="bar"><button class="nav" data-act="back"><i class="ico i-back"></i><span>Back</span></button><h2>How to Play</h2></header>
+    <div class="body"><ol class="howto" id="howto-list"></ol><p class="note" id="howto-note"></p></div>
+  </section>
+
+  <section class="screen solid" id="s-news" hidden>
+    <header class="bar"><button class="nav" data-act="back"><i class="ico i-back"></i><span>Back</span></button><h2>What's New</h2></header>
+    <div class="body" id="news-list"></div>
+  </section>
+
+  <section class="screen solid" id="s-credits" hidden>
+    <header class="bar"><button class="nav" data-act="back"><i class="ico i-back"></i><span>Back</span></button><h2>Credits</h2></header>
+    <div class="body credits" id="credits-body"></div>
+  </section>
+
+  <section class="screen" id="s-story" hidden>
+    <div class="clear"></div>
+    <div class="panel story">
+      <canvas class="face big" id="story-face" width="40" height="40" hidden></canvas>
+      <div id="story-text" aria-live="polite"></div>
+    </div>
+    <div class="foot" id="story-buttons"></div>
+  </section>
+
+  <section class="screen" id="s-board" hidden>
+    <header class="bar">
+      <button class="nav" data-act="home"><i class="ico i-home"></i><span>Menu</span></button>
+      <div class="rank" id="rank"></div>
+    </header>
+    <div class="clear" id="board-view">
+      <button class="pet" data-act="pet" aria-label="Stroke Cinder the cat"></button>
+      <button class="waiting" id="trial-button" data-act="trial" hidden><i class="ico i-hood"></i><span></span></button>
+    </div>
+    <h2 class="board-title" id="board-title">Commission board</h2>
+    <div class="cards" id="cards"></div>
+    <nav class="tiles three">
+      <button class="tile" data-act="gallery"><i class="ico i-gallery"></i><span>Gallery</span></button>
+      <button class="tile" data-act="workshop"><i class="ico i-tools"></i><span>Workshop</span></button>
+      <button class="tile" id="refresh" data-act="refresh"></button>
+    </nav>
+  </section>
+
+  <section class="screen solid" id="s-design" hidden>
+    <header class="bar"><button class="nav" data-act="back"><i class="ico i-back"></i><span>Back</span></button><h2 id="design-title"></h2><div class="purse"></div></header>
+    <div class="ask" id="ask"></div>
+    <div class="preview"><canvas id="preview" role="img" aria-label="How it might look"></canvas><div class="lean" id="lean"></div></div>
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <div class="options" id="options"></div>
+    <div class="foot"><p class="total" id="total"></p><button class="primary" id="light" data-act="light"><i class="ico i-hot"></i><span>Light the forge</span></button></div>
+  </section>
+
+  <section class="screen" id="s-stage" hidden>
+    <header class="bar"><button class="nav" data-act="pause"><i class="ico i-pause"></i><span>Pause</span></button><h2 id="stage-title"></h2><div class="pips" id="pips"></div></header>
+    <div class="say" aria-live="polite"><p id="stage-tip"></p><p id="stage-say"></p></div>
+    <div class="clear" id="stage-view">
+      <div class="combo" id="combo" hidden></div>
+      <div class="steam-gauge" id="steam-gauge" hidden></div>
+      <div id="spots"></div>
+    </div>
+    <div class="heat-gauge" id="heat-gauge" hidden></div>
+    <div class="foot"><button class="primary strike" id="strike"></button></div>
+  </section>
+
+  <section class="screen" id="s-reveal" hidden>
+    <div class="stamp" id="stamp"></div>
+    <div class="clear" id="reveal-view"></div>
+    <div class="crowd" id="crowd" hidden></div>
+    <div class="reveal-panel" id="reveal-panel"></div>
+    <div class="foot" id="reveal-buttons"></div>
+  </section>
+
+  <section class="screen" id="s-visit" hidden>
+    <div class="clear"></div>
+    <div class="parchment" id="visit-card"></div>
+    <div class="foot"><button class="primary" data-act="thanks"><i class="ico i-hand"></i><span>Thank you!</span></button></div>
+  </section>
+
+  <section class="screen" id="s-rank" hidden>
+    <div class="rank-title" id="rank-title"></div>
+    <div class="clear"></div>
+    <div class="panel" id="rank-card"></div>
+    <div class="foot"><button class="primary" data-act="onward"><i class="ico i-anvil"></i><span>Back to the forge</span></button></div>
+  </section>
+
+  <section class="screen solid" id="s-gallery" hidden>
+    <header class="bar"><button class="nav" data-act="back"><i class="ico i-back"></i><span>Back</span></button><h2>Gallery</h2><div class="count" id="gallery-count"></div></header>
+    <div class="body" id="gallery-body"></div>
+    <div class="pager" id="pager"></div>
+  </section>
+
+  <section class="screen solid" id="s-weapon" hidden>
+    <header class="bar"><button class="nav" data-act="back"><i class="ico i-back"></i><span>Back</span></button><h2 id="weapon-title">Weapon</h2></header>
+    <div class="body" id="weapon-body"></div>
+  </section>
+
+  <section class="screen solid" id="s-workshop" hidden>
+    <header class="bar"><button class="nav" data-act="back"><i class="ico i-back"></i><span>Back</span></button><h2>Workshop</h2><div class="purse"></div></header>
+    <div class="body"><div class="upgrades" id="upgrades"></div></div>
+  </section>
+
+  <section class="screen veil" id="s-pause" hidden>
+    <header class="bar"><button class="nav" data-act="resume"><i class="ico i-back"></i><span>Back</span></button><h2>Paused</h2></header>
+    <div class="body middle">
+      <p class="note">The fire will keep. Take your time.</p>
+      <button class="primary" data-act="resume"><i class="ico i-play"></i><span>Resume</span></button>
+      <div class="tiles three">
+        <button class="tile" data-act="settings"><i class="ico i-gear"></i><span>Settings</span></button>
+        <button class="tile" data-act="howto"><i class="ico i-book"></i><span>How to Play</span></button>
+        <button class="tile" data-act="quit"><i class="ico i-home"></i><span>Main Menu</span></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="s-ending" hidden>
+    <p class="ending-line" id="ending-line"></p>
+    <div class="clear"></div>
+    <div class="panel credits" id="ending-credits"></div>
+    <div class="foot"><button class="primary" data-act="keep"><i class="ico i-hammer"></i><span>Keep Forging</span></button></div>
+  </section>
+
+  <div class="banner" id="banner" hidden role="status"><p></p><button data-act="update">Update</button><button class="quiet" data-act="later">Later</button></div>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <div class="popup" id="popup" hidden role="dialog" aria-modal="true" aria-labelledby="popup-title"><div class="panel"><h2 id="popup-title"></h2><p id="popup-text"></p><input id="popup-input" maxlength="32" autocomplete="off" autocapitalize="words" spellcheck="false" hidden><div class="pair" id="popup-buttons"></div></div></div>
+  <noscript><p class="noscript">Anvil &amp; Ember needs JavaScript switched on to light the forge.</p></noscript>
+</div>
+<div class="turn"><p>The forge is taller than it is wide. Turn your phone upright to carry on.</p></div>
+
+<script src="js/data.js"></script>
+<script src="js/rules.js"></script>
+<script src="js/pix.js"></script>
+<script src="js/weapons.js"></script>
+<script src="js/heroes.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/app.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
