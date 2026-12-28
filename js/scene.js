@@ -1823,7 +1823,7 @@ AE.scene = (function () {
     cv.style.width = w * SCALE + 'px';
     cv.style.height = h * SCALE + 'px';
     g.imageSmoothingEnabled = false;
-    bigFire = new Fire(Math.min(W, 200), 74);
+    bigFire = new Fire(W + 24, 74); // wider than the view, so its fading edges stay out of sight
     buildWall();
     propsKey = '';
     dawnKey = '';
